@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alexander · classroom board</title>
+    <style>
+        /* DARK THEME · CLEAN · PASSWORD GATE + SINGLE VIDEO LINK */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a1117;
+            background-image: radial-gradient(circle at 30% 20%, #1c2f36, #040a0e);
+            font-family: 'Inter', 'Segoe UI', 'Roboto', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+        }
+
+        /* PASSWORD SCREEN - ASK RMxMOEZ */
+        .password-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a1117;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(8px);
+        }
+
+        .password-card {
+            background: #0c1a20;
+            border: 4px solid #3d949e;
+            box-shadow: 0 0 40px #1e6a78, 16px 16px 0 #082e36;
+            padding: 50px 45px;
+            width: 550px;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .password-card h2 {
+            font-size: 52px;
+            color: #e5fcff;
+            text-shadow: 0 0 15px #35b7c2;
+            letter-spacing: 8px;
+            margin-bottom: 30px;
+            border-bottom: 4px solid #489ba3;
+            padding-bottom: 20px;
+        }
+
+        .password-card input {
+            width: 100%;
+            background: #071318;
+            border: 3px solid #469ca3;
+            padding: 22px 25px;
+            font-size: 36px;
+            color: #bef2ff;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 8px;
+            margin-bottom: 30px;
+            outline: none;
+        }
+
+        .password-card input:focus {
+            border-color: #b2f0f7;
+            box-shadow: 0 0 30px #47d0db;
+        }
+
+        .password-card button {
+            background: #1e6a6a;
+            border: none;
+            border-bottom: 12px solid #0b3d42;
+            color: white;
+            font-size: 40px;
+            font-weight: 800;
+            padding: 18px 40px;
+            letter-spacing: 8px;
+            cursor: pointer;
+            transition: 0.07s;
+            text-transform: uppercase;
+            width: 100%;
+        }
+
+        .password-card button:hover {
+            background: #2f8f99;
+            border-bottom-width: 6px;
+            transform: translateY(6px);
+            box-shadow: 0 0 50px #49d0dd;
+        }
+
+        .error-message {
+            color: #ffa09c;
+            font-size: 26px;
+            margin-top: 25px;
+            font-weight: 600;
+        }
+
+        /* MAIN BOARD - HIDDEN UNTIL PASSWORD */
+        .board {
+            max-width: 1100px;
+            width: 100%;
+            background: #0c1a20;
+            border: 3px solid #3d949e;
+            box-shadow: 0 0 40px #1e6a78, 16px 16px 0 #082e36;
+            padding: 30px 35px;
+            position: relative;
+            display: none;
+        }
+
+        .board.show {
+            display: block;
+        }
+
+        /* pages */
+        .page {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .page.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* choice cards */
+        .two-choices {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            align-items: center;
+            margin: 60px 20px;
+            flex-wrap: wrap;
+        }
+
+        .choice-item {
+            background: #0d1e24;
+            border: 3px solid #489ba3;
+            padding: 35px 30px;
+            width: 260px;
+            text-align: center;
+            box-shadow: 10px 10px 0 #1c4c52;
+            transition: 0.07s;
+            cursor: pointer;
+        }
+
+        .choice-item:hover {
+            background: #1b3a42;
+            border-color: #7fd1d9;
+            box-shadow: 14px 14px 0 #266169;
+            transform: scale(1.01);
+        }
+
+        .choice-item.selected {
+            background: #1e4a54;
+            border: 5px solid #b2f0f7;
+            box-shadow: 0 0 28px #47d0db, 12px 12px 0 #12616b;
+        }
+
+        .choice-icon {
+            font-size: 78px;
+            margin-bottom: 15px;
+            filter: drop-shadow(4px 10px 4px #0a1c1f);
+        }
+
+        .choice-label {
+            font-size: 40px;
+            font-weight: 800;
+            color: #e5fcff;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            text-shadow: 0 0 10px #35b7c2;
+        }
+
+        .choice-desc {
+            font-size: 22px;
+            color: #c1e7eb;
+            margin-top: 10px;
+        }
+
+        /* next button */
+        .nav-button {
+            background: #1e6a6a;
+            border: none;
+            border-bottom: 12px solid #0b3d42;
+            color: white;
+            font-size: 44px;
+            font-weight: 800;
+            padding: 20px 70px;
+            letter-spacing: 14px;
+            cursor: pointer;
+            transition: 0.07s;
+            text-transform: uppercase;
+            box-shadow: 0 0 30px #2ca3ae;
+            margin-top: 30px;
+            width: fit-content;
+        }
+
+        .nav-button:hover {
+            background: #2f8f99;
+            border-bottom-width: 6px;
+            transform: translateY(6px);
+            box-shadow: 0 0 50px #49d0dd;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+
+        /* TODAY WE LEARN card */
+        .learn-card {
+            background: #fcfaef;
+            color: #0b2c31;
+            padding: 40px 45px;
+            border: 6px solid #37818a;
+            box-shadow: 18px 18px 0 #1a4c52, inset 0 0 0 3px #fef9e6;
+            margin: 30px 0;
+        }
+
+        .learn-title {
+            font-size: 56px;
+            font-weight: 900;
+            color: #003d4d;
+            text-shadow: 3px 3px 0 #b1e2e8;
+            border-bottom: 6px double #1d7a7a;
+            margin-bottom: 30px;
+            letter-spacing: 3px;
+        }
+
+        .learn-list {
+            list-style: none;
+        }
+
+        .learn-list li {
+            font-size: 28px;
+            margin-bottom: 18px;
+            font-weight: 500;
+            color: #07242b;
+            display: flex;
+            align-items: baseline;
+            gap: 15px;
+            border-left: 12px solid #3a979b;
+            padding-left: 25px;
+            line-height: 1.4;
+        }
+
+        .learn-list li::before {
+            content: "⚔️";
+            font-size: 32px;
+        }
+
+        /* VIDEO LINK - SINGLE WORKING YOUTUBE URL - SIMPLE HISTORY */
+        .video-block {
+            background: #07181e;
+            border: 5px solid #469ca3;
+            padding: 35px 40px;
+            margin-top: 35px;
+            box-shadow: 10px 10px 0 #0f3f46;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .video-url {
+            font-size: 36px;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            background: #0b1d22;
+            padding: 25px 30px;
+            border: 3px solid #80deea;
+            color: #d6f6ff;
+            word-break: break-all;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .video-url a {
+            color: #bef2ff;
+            text-decoration: none;
+            border-bottom: 5px solid #41b6c2;
+            word-break: break-all;
+        }
+
+        .video-url a:hover {
+            color: white;
+            border-bottom-color: #b5ffff;
+        }
+
+        .video-caption {
+            font-size: 28px;
+            color: #c1edf2;
+            font-style: italic;
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+
+        .feedback {
+            font-size: 28px;
+            color: #b4ecf0;
+            min-height: 60px;
+            margin-top: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        hr {
+            border-top: 3px solid #287a82;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+
+<!-- PASSWORD SCREEN - REQUIRES RMxMOEZ -->
+<div id="passwordScreen" class="password-screen">
+    <div class="password-card">
+        <h2>🔐 RMxMOEZ</h2>
+        <input type="password" id="passwordInput" placeholder="PASSWORD" autofocus>
+        <button onclick="checkPassword()">UNLOCK</button>
+        <p id="passwordError" class="error-message"></p>
+        <p style="color:#8bb4bc; margin-top: 30px; font-size: 22px;">ALEXANDER · CLASSROOM</p>
+    </div>
+</div>
+
+<!-- MAIN BOARD - HIDDEN UNTIL CORRECT PASSWORD -->
+<div id="board" class="board">
+
+    <!-- PAGE 1 – WHICH DO YOU PREFER? OUTSIDE / GYM -->
+    <div id="page1" class="page active">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px;">
+            <span style="font-size: 32px; color: #acf0f5; font-weight: 600; letter-spacing: 4px; border-left: 10px solid #53c2cc; padding-left: 18px;">⚡ STEP 1/3 · PREFERENCE</span>
+        </div>
+        
+        <div class="two-choices">
+            <div id="choiceOutside" class="choice-item" onclick="selectPref('outside')">
+                <div class="choice-icon">🏞️</div>
+                <div class="choice-label">Outside</div>
+                <div class="choice-desc">fresh air · field</div>
+            </div>
+            <div id="choiceGym" class="choice-item" onclick="selectPref('gym')">
+                <div class="choice-icon">🏋️</div>
+                <div class="choice-label">Gym</div>
+                <div class="choice-desc">court · indoor</div>
+            </div>
+        </div>
+
+        <div id="prefFeedback" class="feedback" style="margin-left: 10px;">
+            👆 click outside or gym
+        </div>
+
+        <div class="button-row">
+            <button class="nav-button" onclick="goToPage2()" id="nextBtn1">NEXT ➔</button>
+        </div>
+    </div>
+
+    <!-- PAGE 2 – TODAY WE LEARN: ALEXANDER THE GREAT -->
+    <div id="page2" class="page">
+        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span style="font-size: 32px; color: #b7f0f5; border-left: 10px solid #4fb5bf; padding-left: 18px;">⚡ STEP 2/3 · TODAY WE LEARN</span>
+        </div>
+
+        <div class="learn-card">
+            <div class="learn-title">👑 ALEXANDER THE GREAT</div>
+            <ul class="learn-list">
+                <li>Born in Macedon, 2,300 years ago</li>
+                <li>Tutored by Aristotle for 3 years</li>
+                <li>Believed he was son of Zeus</li>
+                <li>Became king at age 19</li>
+                <li>Never lost a battle</li>
+                <li>Conquered Persian Empire in 3 years</li>
+                <li>Spread Greek culture</li>
+                <li>Died at age 32</li>
+                <li>Created the Hellenistic Age</li>
+            </ul>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <button class="nav-button" style="font-size: 36px; background: #2d5f63;" onclick="goToPage1()">◀ BACK</button>
+            <button class="nav-button" onclick="goToPage3()">NEXT ➔</button>
+        </div>
+    </div>
+
+    <!-- PAGE 3 – VIDEO LINK (ONLY ONE LINK - SIMPLE HISTORY) -->
+    <div id="page3" class="page">
+        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span style="font-size: 32px; color: #baf2f7; border-left: 10px solid #46b8c2; padding-left: 18px;">⚡ STEP 3/3 · VIDEO</span>
+        </div>
+
+        <div class="video-block">
+            <div style="font-size: 58px; margin-bottom: 15px; color: #c3f0f5;">🎬▶️</div>
+            <div class="video-url">
+                🔗 <a href="https://youtu.be/j_K7588OVPE" target="_blank">https://youtu.be/j_K7588OVPE</a>
+            </div>
+            <div class="video-caption">
+                Alexander the Great for Kids | Ancient Greece | Simple History · 5 min
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-start; margin-top: 40px;">
+            <button class="nav-button" style="font-size: 32px; background: #1f5a5e;" onclick="goToPage2()">◀ BACK</button>
+        </div>
+        
+        <p style="color: #91ced6; margin-top: 30px; font-size: 22px; border-top: 2px solid #267a82; padding-top: 20px;">
+            ⚡ click the link · watch in class — then use the paper
+        </p>
+    </div>
+
+    <!-- page indicator dots -->
+    <div style="display: flex; justify-content: center; gap: 14px; margin-top: 30px;">
+        <span id="dot1" style="width: 16px; height: 16px; background: #40b8c2; display: inline-block;"></span>
+        <span id="dot2" style="width: 16px; height: 16px; background: #1e5f66; display: inline-block;"></span>
+        <span id="dot3" style="width: 16px; height: 16px; background: #1e5f66; display: inline-block;"></span>
+    </div>
+</div>
+
+<script>
+    // ========== PASSWORD FUNCTION ==========
+    function checkPassword() {
+        const password = document.getElementById('passwordInput').value;
+        if (password === 'RMxMOEZ') {
+            document.getElementById('passwordScreen').style.display = 'none';
+            document.getElementById('board').classList.add('show');
+        } else {
+            document.getElementById('passwordError').innerText = '❌ WRONG PASSWORD · TRY RMxMOEZ';
+            document.getElementById('passwordInput').value = '';
+        }
+    }
+
+    // Allow Enter key on password field
+    document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            checkPassword();
+        }
+    });
+
+    // ========== BOARD FUNCTIONS ==========
+    let selectedPreference = null;
+
+    function selectPref(choice) {
+        selectedPreference = choice;
+        const outside = document.getElementById('choiceOutside');
+        const gym = document.getElementById('choiceGym');
+        outside.classList.remove('selected');
+        gym.classList.remove('selected');
+
+        if (choice === 'outside') {
+            outside.classList.add('selected');
+            document.getElementById('prefFeedback').innerHTML = '✅ Outside selected';
+        } else {
+            gym.classList.add('selected');
+            document.getElementById('prefFeedback').innerHTML = '✅ Gym selected';
+        }
+    }
+
+    function goToPage1() {
+        document.getElementById('page1').classList.add('active');
+        document.getElementById('page2').classList.remove('active');
+        document.getElementById('page3').classList.remove('active');
+        // update dots
+        document.getElementById('dot1').style.background = '#40b8c2';
+        document.getElementById('dot2').style.background = '#1e5f66';
+        document.getElementById('dot3').style.background = '#1e5f66';
+    }
+
+    function goToPage2() {
+        if (!selectedPreference) {
+            alert('👆 please select OUTSIDE or GYM');
+            return;
+        }
+        document.getElementById('page1').classList.remove('active');
+        document.getElementById('page2').classList.add('active');
+        document.getElementById('page3').classList.remove('active');
+        document.getElementById('dot1').style.background = '#1e5f66';
+        document.getElementById('dot2').style.background = '#40b8c2';
+        document.getElementById('dot3').style.background = '#1e5f66';
+    }
+
+    function goToPage3() {
+        document.getElementById('page1').classList.remove('active');
+        document.getElementById('page2').classList.remove('active');
+        document.getElementById('page3').classList.add('active');
+        document.getElementById('dot1').style.background = '#1e5f66';
+        document.getElementById('dot2').style.background = '#1e5f66';
+        document.getElementById('dot3').style.background = '#40b8c2';
+    }
+
+    // make functions global
+    window.checkPassword = checkPassword;
+    window.selectPref = selectPref;
+    window.goToPage1 = goToPage1;
+    window.goToPage2 = goToPage2;
+    window.goToPage3 = goToPage3;
+</script>
+
+<!-- 
+    ONLY ONE VIDEO LINK:
+    https://youtu.be/j_K7588OVPE
+    Alexander the Great for Kids | Simple History · 5 minutes
+    All other links removed. Password: RMxMOEZ
+-->
+</body>
+</html>
